@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛠️ DevForge — Developer & Code Workbench</title>
+  <style>
+    :root {
+      --bg: #050914;
+      --panel: rgba(15, 23, 42, 0.88);
+      --border: rgba(56, 189, 248, 0.22);
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --mono: 'Consolas', 'Fira Code', 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); padding: 20px 14px;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(16, 185, 129, 0.12), transparent 42%),
+        var(--bg);
+    }
+    .app { max-width: 1020px; margin: 0 auto; }
+
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px 22px; margin-bottom: 16px;
+    }
+    .top h1 {
+      margin: 0; font-size: 22px;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .top p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .tag-pill {
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    @media (max-width: 720px) { .nav-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .nav-btn {
+      padding: 11px 12px; border-radius: 12px; border: 1px solid #334155;
+      background: var(--panel); color: #cbd5e1; font-weight: 700; font-size: 13px;
+      cursor: pointer; transition: 0.18s;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #0284c7, #059669);
+      color: #fff; border-color: transparent;
+    }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 22px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 12.5px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    input[type="text"], select, textarea {
+      width: 100%; border-radius: 12px; border: 1px solid #334155;
+      background: #070d1d; color: #f8fafc; font-size: 13.5px; padding: 10px 12px;
+    }
+    textarea.code-area {
+      font-family: var(--mono); min-height: 170px; line-height: 1.5; resize: vertical;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn {
+      padding: 9px 14px; border-radius: 10px; border: none;
+      background: linear-gradient(90deg, #38bdf8, #10b981); color: #04101f;
+      font-weight: 800; font-size: 12.5px; cursor: pointer;
+    }
+    .btn-ghost {
+      padding: 9px 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #091024; color: #cbd5e1; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: #fff; }
+
+    .out-box {
+      margin-top: 14px; background: #070d1d; border: 1px solid #1e293b;
+      border-radius: 14px; padding: 14px; font-family: var(--mono); font-size: 13px;
+      line-height: 1.55; white-space: pre-wrap; word-break: break-word; min-height: 90px;
+    }
+    mark.hl {
+      background: rgba(56, 189, 248, 0.28); color: #e0f2fe;
+      border-bottom: 2px solid var(--cyan); padding: 1px 2px; border-radius: 3px;
+    }
+    .status-ok { color: #34d399; font-weight: 700; font-size: 12.5px; margin-top: 8px; }
+    .status-err { color: #fb7185; font-weight: 700; font-size: 12.5px; margin-top: 8px; }
+
+    /* Shadow Playground */
+    .slider-item { margin-bottom: 12px; }
+    .slider-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; color: #cbd5e1; }
+    .slider-top span:last-child { color: var(--cyan); font-weight: 700; font-family: var(--mono); }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+    .preview-stage {
+      min-height: 220px; border-radius: 16px;
+      background: repeating-conic-gradient(#0f172a 0% 25%, #090f20 0% 50%) 50% / 20px 20px;
+      border: 1px solid #1e293b; display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .shadow-box {
+      width: 140px; height: 140px; border-radius: 18px;
+      background: #1e293b; border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: #e2e8f0;
+      transition: box-shadow 0.12s ease;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div>
+        <h1>🛠️ DevForge — Developer Workbench</h1>
+        <p>Regex Tester, JSON Formatter, CSS Shadow Studio & Git Command Builder</p>
+      </div>
+      <div class="tag-pill">Zero-Setup Browser Tools</div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-btn active" id="tabRegex" onclick="switchTool('regex')">🔍 Regex Tester</button>
+      <button class="nav-btn" id="tabJson" onclick="switchTool('json')">{ } JSON Formatter</button>
+      <button class="nav-btn" id="tabShadow" onclick="switchTool('shadow')">🎨 CSS Shadow</button>
+      <button class="nav-btn" id="tabGit" onclick="switchTool('git')">🌿 Git Builder</button>
+    </div>
+
+    <!-- 1. REGEX TESTER -->
+    <div class="card" id="toolRegex">
+      <div class="grid-2">
+        <div>
+          <label>Regex Pattern</label>
+          <input type="text" id="regexPat" placeholder="e.g. \b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b" oninput="runRegex()" />
+          <div class="btn-row">
+            <button class="btn-ghost" onclick="presetRegex('\\b[\\w.-]+@[\\w.-]+\\.\\w{2,}\\b', 'g')">Email</button>
+            <button class="btn-ghost" onclick="presetRegex('https?:\\/\\/[^\\s]+', 'g')">URL</button>
+            <button class="btn-ghost" onclick="presetRegex('\\b\\d{10}\\b', 'g')">10-Digit Phone</button>
+            <button class="btn-ghost" onclick="clearRegex()">Clear</button>
+          </div>
+
+          <label style="margin-top:14px;">Flags</label>
+          <input type="text" id="regexFlags" placeholder="g, gi, gm" value="g" oninput="runRegex()" />
+
+          <label style="margin-top:14px;">Test String</label>
+          <textarea id="regexInput" class="code-area" placeholder="Yahan test text paste karein..." oninput="runRegex()"></textarea>
+        </div>
+
+        <div>
+          <label>Live Highlighted Output</label>
+          <div class="out-box" id="regexHighlight">Pattern aur test text daalein...</div>
+          <div id="regexStatus" class="status-ok"></div>
+
+          <label style="margin-top:14px;">Matched Items List</label>
+          <div class="out-box" id="regexMatches" style="min-height:110px;">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. JSON FORMATTER -->
+    <div class="card hidden" id="toolJson">
+      <div class="grid-2">
+        <div>
+          <label>Raw / Unformatted JSON Input</label>
+          <textarea id="jsonInput" class="code-area" placeholder='{"name":"DevForge","active":true,"tools":["regex","json"]}' oninput="formatJson(false)"></textarea>
+          <div class="btn-row">
+            <button class="btn" onclick="formatJson(true)">Beautify (2 Spaces)</button>
+            <button class="btn-ghost" onclick="minifyJson()">Minify</button>
+            <button class="btn-ghost" onclick="clearJson()">Clear</button>
+          </div>
+          <div id="jsonStatus"></div>
+        </div>
+
+        <div>
+          <label>Formatted Output & Stats</label>
+          <div class="out-box" id="jsonOutput">JSON paste karein ya Beautify dabayein...</div>
+          <div class="btn-row">
+            <button class="btn-ghost" onclick="copyText('jsonOutput', this)">📋 Copy JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. CSS SHADOW STUDIO -->
+    <div class="card hidden" id="toolShadow">
+      <div class="grid-2">
+        <div>
+          <div class="slider-item">
+            <div class="slider-top"><span>Horizontal Offset (X)</span><span id="vX">0px</span></div>
+            <input type="range" id="sX" min="-60" max="60" value="0" oninput="updateShadow()" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-top"><span>Vertical Offset (Y)</span><span id="vY">0px</span></div>
+            <input type="range" id="sY" min="-60" max="60" value="0" oninput="updateShadow()" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-top"><span>Blur Radius</span><span id="vBlur">0px</span></div>
+            <input type="range" id="sBlur" min="0" max="100" value="0" oninput="updateShadow()" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-top"><span>Spread Radius</span><span id="vSpread">0px</span></div>
+            <input type="range" id="sSpread" min="-30" max="40" value="0" oninput="updateShadow()" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-top"><span>Shadow Opacity</span><span id="vAlpha">0.00</span></div>
+            <input type="range" id="sAlpha" min="0" max="1" step="0.05" value="0" oninput="updateShadow()" />
+          </div>
+          <div class="btn-row">
+            <button class="btn-ghost" onclick="resetShadow()">Reset (0)</button>
+          </div>
+        </div>
+
+        <div>
+          <label>Live Preview</label>
+          <div class="preview-stage">
+            <div class="shadow-box" id="shadowPreview">Box Preview</div>
+          </div>
+
+          <label style="margin-top:14px;">Ready CSS Rule</label>
+          <div class="out-box" id="shadowCss" style="min-height:70px;">box-shadow: none;</div>
+          <div class="btn-row">
+            <button class="btn-ghost" onclick="copyText('shadowCss', this)">📋 Copy CSS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. GIT COMMAND BUILDER -->
+    <div class="card hidden" id="toolGit">
+      <div class="grid-2">
+        <div>
+          <label>Git Task Chunein</label>
+          <select id="gitTask" onchange="buildGitCmd()">
+            <option value="">-- Task Select Karein --</option>
+            <option value="undo_soft">Undo Last Commit (Keep Changes)</option>
+            <option value="branch_new">Create & Switch New Branch</option>
+            <option value="stash_msg">Stash Changes With Message</option>
+            <option value="amend_msg">Edit Last Commit Message</option>
+            <option value="force_lease">Safe Force Push (--force-with-lease)</option>
+          </select>
+
+          <label style="margin-top:14px;">Branch / Commit Message / Stash Note (Optional)</label>
+          <input type="text" id="gitArg" placeholder="e.g. feature/login or 'wip before pull'" oninput="buildGitCmd()" />
+        </div>
+
+        <div>
+          <label>Generated Git Command</label>
+          <div class="out-box" id="gitOutput" style="min-height:105px;">Upar se koi Git task chunein...</div>
+          <div class="btn-row">
+            <button class="btn-ghost" onclick="copyText('gitOutput', this)">📋 Copy Command</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTool(tool) {
+      const map = {
+        regex: ['tabRegex', 'toolRegex'],
+        json: ['tabJson', 'toolJson'],
+        shadow: ['tabShadow', 'toolShadow'],
+        git: ['tabGit', 'toolGit']
+      };
+      Object.keys(map).forEach(k => {
+        const [tabId, panelId] = map[k];
+        document.getElementById(tabId).classList.toggle('active', k === tool);
+        document.getElementById(panelId).classList.toggle('hidden', k !== tool);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function presetRegex(pat, flags) {
+      document.getElementById('regexPat').value = pat;
+      document.getElementById('regexFlags').value = flags;
+      runRegex();
+    }
+
+    function clearRegex() {
+      document.getElementById('regexPat').value = '';
+      document.getElementById('regexInput').value = '';
+      runRegex();
+    }
+
+    function runRegex() {
+      const pat = document.getElementById('regexPat').value;
+      const flagsRaw = document.getElementById('regexFlags').value.replace(/[^gimsuy]/g, '');
+      const text = document.getElementById('regexInput').value;
+      const hlBox = document.getElementById('regexHighlight');
+      const matchBox = document.getElementById('regexMatches');
+      const statusEl = document.getElementById('regexStatus');
+
+      statusEl.textContent = '';
+      statusEl.className = 'status-ok';
+
+      if (!pat || !text) {
+        hlBox.textContent = 'Pattern aur test text daalein...';
+        matchBox.textContent = '—';
+        return;
+      }
+
+      try {
+        const flags = flagsRaw.includes('g') ? flagsRaw : flagsRaw + 'g';
+        const re = new RegExp(pat, flags);
+        let lastIndex = 0;
+        let outHtml = '';
+        const matches = [];
+
+        for (const m of text.matchAll(re)) {
+          const start = m.index;
+          const matchedStr = m[0];
+          if (matchedStr === '') {
+            re.lastIndex += 1;
+            continue;
+          }
+          outHtml += escapeHtml(text.slice(lastIndex, start));
+          outHtml += `<mark class="hl">${escapeHtml(matchedStr)}</mark>`;
+          matches.push(`#${matches.length + 1}: "${matchedStr}" (index ${start})`);
+          lastIndex = start + matchedStr.length;
+        }
+        outHtml += escapeHtml(text.slice(lastIndex));
+
+        hlBox.innerHTML = outHtml || escapeHtml(text);
+        matchBox.textContent = matches.length ? matches.join('\n') : 'No matches found.';
+        statusEl.textContent = `✓ ${matches.length} match(es) found`;
+      } catch (err) {
+        statusEl.className = 'status-err';
+        statusEl.textContent = '✕ Invalid Regex: ' + err.message;
+      }
+    }
+
+    function formatJson(showError) {
+      const raw = document.getElementById('jsonInput').value.trim();
+      const out = document.getElementById('jsonOutput');
+      const st = document.getElementById('jsonStatus');
+      st.textContent = '';
+
+      if (!raw) {
+        out.textContent = 'JSON paste karein ya Beautify dabayein...';
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        const pretty = JSON.stringify(parsed, null, 2);
+        const keysCount = typeof parsed === 'object' && parsed !== null ? Object.keys(parsed).length : 0;
+        out.textContent = pretty;
+        st.className = 'status-ok';
+        st.textContent = `✓ Valid JSON • Top-level keys: ${keysCount} • Length: ${pretty.length} chars`;
+      } catch (err) {
+        if (showError) {
+          st.className = 'status-err';
+          st.textContent = '✕ Invalid JSON: ' + err.message;
+        }
+      }
+    }
+
+    function minifyJson() {
+      const raw = document.getElementById('jsonInput').value.trim();
+      const out = document.getElementById('jsonOutput');
+      const st = document.getElementById('jsonStatus');
+      if (!raw) return;
+      try {
+        const mini = JSON.stringify(JSON.parse(raw));
+        out.textContent = mini;
+        st.className = 'status-ok';
+        st.textContent = `✓ Minified (${mini.length} chars)`;
+      } catch (err) {
+        st.className = 'status-err';
+        st.textContent = '✕ Invalid JSON: ' + err.message;
+      }
+    }
+
+    function clearJson() {
+      document.getElementById('jsonInput').value = '';
+      document.getElementById('jsonOutput').textContent = 'JSON paste karein ya Beautify dabayein...';
+      document.getElementById('jsonStatus').textContent = '';
+    }
+
+    function updateShadow() {
+      const x = Number(document.getElementById('sX').value);
+      const y = Number(document.getElementById('sY').value);
+      const blur = Number(document.getElementById('sBlur').value);
+      const spread = Number(document.getElementById('sSpread').value);
+      const alpha = Number(document.getElementById('sAlpha').value);
+
+      document.getElementById('vX').textContent = x + 'px';
+      document.getElementById('vY').textContent = y + 'px';
+      document.getElementById('vBlur').textContent = blur + 'px';
+      document.getElementById('vSpread').textContent = spread + 'px';
+      document.getElementById('vAlpha').textContent = alpha.toFixed(2);
+
+      const box = document.getElementById('shadowPreview');
+      const cssBox = document.getElementById('shadowCss');
+
+      if (x === 0 && y === 0 && blur === 0 && spread === 0 && alpha === 0) {
+        box.style.boxShadow = 'none';
+        cssBox.textContent = 'box-shadow: none;';
+        return;
+      }
+
+      const rule = `${x}px ${y}px ${blur}px ${spread}px rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+      box.style.boxShadow = rule;
+      cssBox.textContent = `box-shadow: ${rule};`;
+    }
+
+    function resetShadow() {
+      ['sX', 'sY', 'sBlur', 'sSpread', 'sAlpha'].forEach(id => {
+        document.getElementById(id).value = 0;
+      });
+      updateShadow();
+    }
+
+    function buildGitCmd() {
+      const task = document.getElementById('gitTask').value;
+      const arg = document.getElementById('gitArg').value.trim();
+      const out = document.getElementById('gitOutput');
+
+      if (!task) {
+        out.textContent = 'Upar se koi Git task chunein...';
+        return;
+      }
+
+      const cmds = {
+        undo_soft: 'git reset --soft HEAD~1',
+        branch_new: `git checkout -b ${arg || 'feature/new-branch'}`,
+        stash_msg: `git stash push -m "${arg || 'work in progress'}"`,
+        amend_msg: `git commit --amend -m "${arg || 'Updated commit message'}"`,
+        force_lease: 'git push --force-with-lease'
+      };
+      out.textContent = cmds[task];
+    }
+
+    async function copyText(elId, btn) {
+      const txt = document.getElementById(elId).textContent;
+      if (!txt || txt.includes('...') || txt.includes('—') || txt === 'box-shadow: none;') return;
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      const prev = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = prev; }, 1500);
+    }
+  </script>
+</body>
+</html>
